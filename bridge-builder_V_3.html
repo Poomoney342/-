@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🌉 Bridge Builder - STEM Fun!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --sky: #87CEEB;
+    --grass: #5DBB63;
+    --river: #3A9BD5;
+    --sun: #FFD700;
+    --popsicle: #F4C430;
+    --wood: #8B5E3C;
+    --steel: #7A8B99;
+    --bg: #FFF9F0;
+    --card: #FFFFFF;
+    --accent: #FF6B6B;
+    --accent2: #6BCB77;
+    --accent3: #4D96FF;
+    --text: #2D2D2D;
+    --shadow: 0 4px 16px rgba(0,0,0,0.12);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #4D96FF 0%, #6BCB77 100%);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+  .step-indicator {
+    display: flex; gap: 8px;
+  }
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: 3px solid white;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    color: white;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+  }
+  .step-dot.active { background: white; color: var(--accent3); }
+  .step-dot.done { background: var(--sun); border-color: var(--sun); color: #333; }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; padding: 16px; max-width: 900px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--accent3);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ===== MATERIAL SELECTOR ===== */
+  .materials-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .material-btn {
+    border: 4px solid transparent;
+    border-radius: 14px;
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    background: #f8f8f8;
+    touch-action: manipulation;
+    position: relative;
+    overflow: hidden;
+  }
+  .material-btn:active { transform: scale(0.95); }
+  .material-btn.selected {
+    border-color: var(--accent);
+    background: #FFF0F0;
+    transform: scale(1.03);
+    box-shadow: 0 4px 16px rgba(255,107,107,0.3);
+  }
+  .material-icon {
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+  }
+  .material-btn .mat-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .material-btn .mat-props {
+    font-size: 0.72rem;
+    color: #666;
+    line-height: 1.4;
+  }
+  .mat-popsicle .material-icon { background: #FFF3C4; }
+  .mat-wood .material-icon { background: #F5E6D3; }
+  .mat-steel .material-icon { background: #E8EDF2; }
+  .mat-popsicle .mat-name { color: #B8860B; }
+  .mat-wood .mat-name { color: #6B3A2A; }
+  .mat-steel .mat-name { color: #4A5568; }
+
+  .strength-bar-wrap { margin-top: 4px; }
+  .strength-label { font-size: 0.68rem; color: #888; margin-bottom: 2px; }
+  .strength-bar {
+    height: 6px; border-radius: 3px;
+    background: #eee; overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.5s;
+  }
+
+  /* ===== GRID ===== */
+  .grid-wrapper {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  .scene-bg {
+    width: 100%;
+    background: linear-gradient(180deg, #87CEEB 0%, #C5E8F5 55%, #5DBB63 55%, #4AAF55 70%, #3A9BD5 70%, #2E8AC0 100%);
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  /* Sun */
+  .scene-bg::before {
+    content: '☀️';
+    position: absolute;
+    top: 8px; right: 16px;
+    font-size: 2rem;
+  }
+  /* Clouds */
+  .scene-bg::after {
+    content: '☁️';
+    position: absolute;
+    top: 10px; left: 24px;
+    font-size: 1.8rem;
+    opacity: 0.8;
+  }
+
+  #bridge-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  .grid-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: grid;
+    cursor: crosshair;
+  }
+
+  .grid-cell {
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: background 0.1s;
+    touch-action: none;
+  }
+  .grid-cell:hover { background: rgba(255,255,255,0.2); }
+  .grid-cell.filled { cursor: pointer; }
+
+  /* ===== BLOCK COLORS ===== */
+  .block-popsicle {
+    background: #F4C430;
+    border: 2px solid #D4A017;
+    border-radius: 3px;
+  }
+  .block-wood {
+    background: linear-gradient(135deg, #8B5E3C, #6B4226);
+    border: 2px solid #5A3520;
+    border-radius: 3px;
+  }
+  .block-steel {
+    background: linear-gradient(135deg, #9AABB9, #7A8B99);
+    border: 2px solid #5D6E7A;
+    border-radius: 3px;
+  }
+  .block-broken {
+    opacity: 0.4;
+    transform: rotate(15deg);
+    filter: grayscale(0.5);
+  }
+  .block-bent {
+    transform: skewX(8deg);
+    opacity: 0.7;
+  }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+    touch-action: manipulation;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary { background: var(--accent3); color: white; }
+  .btn-danger { background: var(--accent); color: white; }
+  .btn-warn { background: #FF9F43; color: white; }
+  .btn-success { background: var(--accent2); color: white; }
+  .btn-gray { background: #E2E8F0; color: #555; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ===== SENTENCE FILL ===== */
+  .sentence-fill {
+    background: linear-gradient(135deg, #E8F4FD, #F0F9FF);
+    border-left: 5px solid var(--accent3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .sentence-fill p {
+    font-size: 1rem;
+    line-height: 1.8;
+    font-weight: 600;
+  }
+  .fill-blank {
+    display: inline-block;
+    min-width: 100px;
+    border-bottom: 3px solid var(--accent3);
+    background: white;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-weight: 700;
+    color: var(--accent3);
+    font-size: 0.95rem;
+    vertical-align: middle;
+  }
+  select.fill-blank {
+    cursor: pointer;
+    border: 2px solid var(--accent3);
+    outline: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+  }
+  input.fill-blank {
+    border: none;
+    border-bottom: 3px solid var(--accent3);
+    background: transparent;
+    outline: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: var(--accent3);
+    width: 80px;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  /* ===== TEST SCREEN ===== */
+  .weight-display {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 16px;
+  }
+  .weight-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+  .weight-unit { font-size: 1rem; opacity: 0.8; }
+  .weight-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    height: 16px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .weight-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #56CCF2, #2F80ED);
+    transition: width 0.5s;
+    position: relative;
+    overflow: hidden;
+  }
+  .weight-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer { to { left: 200%; } }
+
+  .result-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    margin-top: 10px;
+  }
+  .badge-held { background: var(--accent2); color: white; }
+  .badge-bent { background: #FF9F43; color: white; }
+  .badge-broke { background: var(--accent); color: white; }
+
+  /* ===== BRIDGE RESULT GRID ===== */
+  #test-grid-container {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  /* ===== CHART SCREEN ===== */
+  .chart-area {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 200px;
+    gap: 16px;
+    padding: 0 10px;
+    border-bottom: 3px solid #E2E8F0;
+    border-left: 3px solid #E2E8F0;
+    position: relative;
+  }
+  .chart-y-labels {
+    position: absolute;
+    left: -40px;
+    top: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: #888;
+  }
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .bar-fill {
+    width: 100%;
+    max-width: 70px;
+    border-radius: 8px 8px 0 0;
+    transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+    min-height: 4px;
+  }
+  .bar-label-top {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.75rem;
+    color: white;
+  }
+  .bar-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #555;
+    text-align: center;
+    max-width: 70px;
+  }
+  .bar-col1 { background: linear-gradient(180deg, #FF6B6B, #FF8E8E); }
+  .bar-col2 { background: linear-gradient(180deg, #4D96FF, #6BAAFF); }
+  .bar-col3 { background: linear-gradient(180deg, #6BCB77, #85D98F); }
+
+  /* ===== COMPARE SENTENCE ===== */
+  .compare-sentence {
+    background: linear-gradient(135deg, #FFF8E7, #FFF3CD);
+    border-left: 5px solid var(--sun);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .compare-sentence p { font-size: 0.95rem; line-height: 1.9; font-weight: 600; }
+
+  /* ===== PRESENT SCREEN ===== */
+  .starter-card {
+    background: linear-gradient(135deg, #E8F4FD, #EAF7EC);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .starter-label {
+    font-family: 'Fredoka One', cursive;
+    color: var(--accent3);
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  .starter-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .starter-tag {
+    background: var(--accent3);
+    color: white;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    font-family: 'Fredoka One', cursive;
+  }
+  .starter-text { color: #444; padding-top: 1px; }
+
+  /* ===== BADGES/STARS ===== */
+  .stars-row {
+    display: flex; gap: 6px; justify-content: center; margin: 8px 0;
+  }
+  .star { font-size: 1.6rem; animation: pop 0.3s; }
+  @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+  /* ===== CONFETTI CANVAS ===== */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ===== NOTIFICATIONS ===== */
+  .toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: 700;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== WATER ANIMATION ===== */
+  .water-wave {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 30%;
+    background: linear-gradient(180deg, #3A9BD5 0%, #2E8AC0 100%);
+    overflow: hidden;
+  }
+  .water-wave::before {
+    content: '';
+    position: absolute;
+    top: -6px; left: -10px; right: -10px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12'%3E%3Cpath d='M0 6 Q25 0 50 6 Q75 12 100 6 Q125 0 150 6 Q175 12 200 6 L200 12 L0 12Z' fill='%2387CEEB'/%3E%3C/svg%3E") repeat-x;
+    background-size: 200px 12px;
+    animation: wave 2s linear infinite;
+  }
+  @keyframes wave { to { background-position: 200px 0; } }
+
+  /* ===== SAVED RESULT CHIPS ===== */
+  .saved-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .saved-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .emoji-bounce { display: inline-block; animation: bounce 1s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* Scrollable on small screens */
+  @media (max-height: 700px) {
+    .screen { padding-bottom: 80px; }
+  }
+
+  .divider { height: 2px; background: #F0F0F0; margin: 8px 0; }
+
+  .highlight-box {
+    background: #FFF3CD;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #5D4037;
+    margin-bottom: 10px;
+  }
+  .highlight-box strong { color: var(--accent); }
+
+  /* ===== MATERIAL QUANTITY ===== */
+  .qty-mode-tabs {
+    display: flex; gap: 6px; margin-bottom: 12px;
+  }
+  .qty-tab {
+    flex: 1; padding: 8px 6px; border: 2px solid #ddd;
+    border-radius: 10px; background: white; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.78rem;
+    color: #888; text-align: center; transition: all 0.2s;
+    touch-action: manipulation;
+  }
+  .qty-tab.active { border-color: var(--accent3); background: #EEF4FF; color: var(--accent3); }
+  .qty-tab .tab-icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+
+  .qty-control {
+    display: flex; align-items: center; gap: 8px;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-top: 6px;
+    transition: background 0.2s;
+  }
+  .qty-control.mode-limit { background: #f0f4ff; }
+  .qty-control.mode-stock { background: #f0fff4; }
+  .qty-label { font-size: 0.82rem; font-weight: 700; color: #444; flex: 1; }
+  .qty-label .mat-emoji { font-size: 1.1rem; margin-right: 4px; }
+
+  .qty-btn {
+    width: 30px; height: 30px;
+    border: none; border-radius: 8px;
+    background: var(--accent3); color: white;
+    font-size: 1.1rem; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; touch-action: manipulation; flex-shrink: 0;
+  }
+  .qty-btn:active { transform: scale(0.9); }
+  .qty-btn.red { background: var(--accent); }
+  .qty-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  .qty-value {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem; color: var(--accent3);
+    min-width: 34px; text-align: center;
+  }
+  .qty-value.infinite { color: #aaa; }
+  .qty-value.low { color: var(--accent); }
+  .qty-value.ok { color: #27ae60; }
+
+  .qty-bar-wrap {
+    flex: 1; height: 8px; background: #e0e0e0;
+    border-radius: 4px; overflow: hidden; min-width: 40px;
+  }
+  .qty-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, #6BCB77, #4D96FF);
+    transition: width 0.4s;
+  }
+  .qty-bar-fill.low { background: linear-gradient(90deg, #FF9F43, #FF6B6B); }
+
+  .qty-info {
+    font-size: 0.7rem; color: #888; text-align: center;
+    margin-top: 4px; font-weight: 600;
+  }
+  .qty-info span { color: var(--accent3); }
+
+  /* Stock input */
+  .qty-stock-input {
+    width: 48px; height: 30px;
+    border: 2px solid var(--accent3); border-radius: 8px;
+    text-align: center; font-family: 'Fredoka One', cursive;
+    font-size: 1rem; color: var(--accent3);
+    outline: none; background: white;
+  }
+  .qty-stock-input:focus { border-color: #FF6B6B; }
+
+  .qty-remaining {
+    font-size: 0.75rem; color: #888; margin-left: 2px; white-space: nowrap;
+  }
+
+  /* ===== ENGINEERING PANEL ===== */
+  .eng-panel {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    color: white;
+  }
+  .eng-panel-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05rem;
+    color: #56CCF2;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .eng-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .eng-stat {
+    background: rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .eng-stat-label {
+    font-size: 0.65rem;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .eng-stat-value {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #56CCF2;
+  }
+  .eng-status {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .eng-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .eng-badge.ok { background: #27ae60; color: white; }
+  .eng-badge.warn { background: #e67e22; color: white; }
+  .eng-badge.bad { background: #e74c3c; color: white; }
+  .eng-badge.info { background: rgba(86,204,242,0.2); color: #56CCF2; border: 1px solid #56CCF2; }
+
+  /* Load diagram */
+  .load-diagram {
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .load-diagram svg { width: 100%; height: 60px; }
+  .load-diagram-label { font-size: 0.65rem; color: #888; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast" class="toast"></div>
+
+<header>
+  <h1>🌉 Bridge Builder</h1>
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+</header>
+
+<!-- ========== SCREEN 1: PLAN & BUILD ========== -->
+<div class="screen active" id="screen1">
+  <div class="card">
+    <div class="card-title">🎯 Step 1: Plan Your Bridge!</div>
+    <div class="sentence-fill">
+      <p>
+        I will use
+        <select class="fill-blank" id="plan-material">
+          <option value="">-- choose --</option>
+          <option value="Popsicle Stick">Popsicle Stick</option>
+          <option value="Wood">Wood</option>
+          <option value="Steel">Steel</option>
+        </select>
+        because it is
+        <select class="fill-blank" id="plan-reason">
+          <option value="">-- choose --</option>
+          <option value="light and flexible">light and flexible</option>
+          <option value="medium and sturdy">medium and sturdy</option>
+          <option value="heavy and strong">heavy and strong</option>
+          <option value="rigid and strong">rigid and strong</option>
+        </select>.
+      </p>
+      <p style="margin-top:8px;">
+        I predict my bridge can hold
+        <input class="fill-blank" type="number" id="plan-predict" placeholder="???" min="0" max="2000" style="width:70px">
+        grams! 💪
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧱 Choose Your Material</div>
+    <div class="materials-row">
+      <button class="material-btn mat-popsicle" onclick="selectMaterial('popsicle')" id="btn-popsicle">
+        <div class="material-icon">🍡</div>
+        <div class="mat-name">Popsicle Stick</div>
+        <div class="mat-props">light • flexible • weak</div>
+        <div class="strength-bar-wrap">
+          <div class="strength-label">Strength</div>
+          <div class="strength-bar"><div class="strength-fill" style="width:30%;background:#F4C430"></div></div>
+        </div>
+      </button>
+      <button class="material-btn mat-wood" onclick="selectMaterial('wood')" id="btn-wood">
+        <div class="material-icon">🪵</div>
+        <div class="mat-name">Wood</div>
+        <div class="mat-props">medium • sturdy • ok</div>
+        <div class="strength-bar-wrap">
+          <div class="strength-label">Strength</div>
+          <div class="strength-bar"><div class="strength-fill" style="width:60%;background:#8B5E3C"></div></div>
+        </div>
+      </button>
+      <button class="material-btn mat-steel" onclick="selectMaterial('steel')" id="btn-steel">
+        <div class="material-icon">⚙️</div>
+        <div class="mat-name">Steel</div>
+        <div class="mat-props">heavy • rigid • strong</div>
+        <div class="strength-bar-wrap">
+          <div class="strength-label">Strength</div>
+          <div class="strength-bar"><div class="strength-fill" style="width:90%;background:#7A8B99"></div></div>
+        </div>
+      </button>
+    </div>
+
+    <div class="highlight-box">
+      👆 <strong>Tap material</strong> then tap the grid below to place blocks! Build from one bank to the other! 🏞️
+    </div>
+
+    <!-- MATERIAL QUANTITY CONTROLS -->
+    <div class="card" style="margin-bottom:12px;padding:14px;">
+      <div class="card-title" style="font-size:1rem;">🔢 ชิ้นส่วนวัสดุ (Material Quantity)</div>
+
+      <!-- Mode Tabs -->
+      <div class="qty-mode-tabs">
+        <button class="qty-tab active" id="tab-limit" onclick="setQtyMode('limit')">
+          <span class="tab-icon">🚧</span>Block Limit<br><span style="font-weight:400;font-size:0.7rem;">วางได้สูงสุด</span>
+        </button>
+        <button class="qty-tab" id="tab-stock" onclick="setQtyMode('stock')">
+          <span class="tab-icon">📦</span>Stock จริง<br><span style="font-weight:400;font-size:0.7rem;">ของในมือนักเรียน</span>
+        </button>
+        <button class="qty-tab" id="tab-free" onclick="setQtyMode('free')">
+          <span class="tab-icon">♾️</span>ไม่จำกัด<br><span style="font-weight:400;font-size:0.7rem;">Free build</span>
+        </button>
+      </div>
+
+      <!-- Mode: Block Limit -->
+      <div id="panel-limit">
+        <div class="qty-control mode-limit" id="qc-limit-popsicle">
+          <span class="qty-label"><span class="mat-emoji">🍡</span>Popsicle Stick</span>
+          <button class="qty-btn red" onclick="changeLimit('popsicle',-5)">−</button>
+          <span class="qty-value" id="lim-popsicle">∞</span>
+          <button class="qty-btn" onclick="changeLimit('popsicle',5)">+</button>
+          <div class="qty-bar-wrap"><div class="qty-bar-fill" id="bar-popsicle" style="width:0%"></div></div>
+          <span class="qty-remaining" id="rem-popsicle"></span>
+        </div>
+        <div class="qty-control mode-limit" id="qc-limit-wood">
+          <span class="qty-label"><span class="mat-emoji">🪵</span>Wood</span>
+          <button class="qty-btn red" onclick="changeLimit('wood',-5)">−</button>
+          <span class="qty-value" id="lim-wood">∞</span>
+          <button class="qty-btn" onclick="changeLimit('wood',5)">+</button>
+          <div class="qty-bar-wrap"><div class="qty-bar-fill" id="bar-wood" style="width:0%"></div></div>
+          <span class="qty-remaining" id="rem-wood"></span>
+        </div>
+        <div class="qty-control mode-limit" id="qc-limit-steel">
+          <span class="qty-label"><span class="mat-emoji">⚙️</span>Steel</span>
+          <button class="qty-btn red" onclick="changeLimit('steel',-5)">−</button>
+          <span class="qty-value" id="lim-steel">∞</span>
+          <button class="qty-btn" onclick="changeLimit('steel',5)">+</button>
+          <div class="qty-bar-wrap"><div class="qty-bar-fill" id="bar-steel" style="width:0%"></div></div>
+          <span class="qty-remaining" id="rem-steel"></span>
+        </div>
+        <div class="qty-info">กด − จนถึง ∞ = ไม่จำกัด | Progress bar = ที่ใช้แล้ว / limit</div>
+      </div>
+
+      <!-- Mode: Stock (real count input) -->
+      <div id="panel-stock" style="display:none;">
+        <div class="qty-control mode-stock">
+          <span class="qty-label"><span class="mat-emoji">🍡</span>Popsicle Stick</span>
+          <span style="font-size:0.75rem;color:#888;">มีทั้งหมด</span>
+          <input type="number" class="qty-stock-input" id="stock-popsicle" min="0" max="200" value="50"
+            oninput="updateStockDisplay()" onchange="updateStockDisplay()">
+          <span style="font-size:0.75rem;color:#888;">ชิ้น → เหลือ</span>
+          <span class="qty-value ok" id="left-popsicle">50</span>
+        </div>
+        <div class="qty-control mode-stock">
+          <span class="qty-label"><span class="mat-emoji">🪵</span>Wood</span>
+          <span style="font-size:0.75rem;color:#888;">มีทั้งหมด</span>
+          <input type="number" class="qty-stock-input" id="stock-wood" min="0" max="200" value="30"
+            oninput="updateStockDisplay()" onchange="updateStockDisplay()">
+          <span style="font-size:0.75rem;color:#888;">ชิ้น → เหลือ</span>
+          <span class="qty-value ok" id="left-wood">30</span>
+        </div>
+        <div class="qty-control mode-stock">
+          <span class="qty-label"><span class="mat-emoji">⚙️</span>Steel</span>
+          <span style="font-size:0.75rem;color:#888;">มีทั้งหมด</span>
+          <input type="number" class="qty-stock-input" id="stock-steel" min="0" max="200" value="0"
+            oninput="updateStockDisplay()" onchange="updateStockDisplay()">
+          <span style="font-size:0.75rem;color:#888;">ชิ้น → เหลือ</span>
+          <span class="qty-value ok" id="left-steel">0</span>
+        </div>
+        <div class="qty-info">📦 ป้อนจำนวนของจริงที่มี → ระบบจะหยุดเมื่อวางครบจำนวน</div>
+      </div>
+
+      <!-- Mode: Free -->
+      <div id="panel-free" style="display:none;text-align:center;padding:16px 0 8px;">
+        <div style="font-size:2rem;">♾️</div>
+        <div style="font-weight:700;color:#aaa;font-size:0.9rem;">ไม่จำกัดจำนวนชิ้นส่วน</div>
+        <div style="font-size:0.78rem;color:#bbb;margin-top:4px;">เหมาะสำหรับทดสอบการออกแบบ</div>
+      </div>
+
+      <div style="text-align:center;font-size:0.8rem;color:#888;margin-top:8px;padding-top:8px;border-top:1px solid #f0f0f0;">
+        วางแล้ว: <strong id="block-count-detail">🍡 0 | 🪵 0 | ⚙️ 0</strong>
+      </div>
+    </div>
+
+    <!-- BRIDGE BUILDING GRID -->
+    <div class="grid-wrapper">
+      <div class="scene-bg" id="scene-bg" style="height: 260px;">
+        <!-- Left bank -->
+        <div style="position:absolute;left:0;top:55%;width:14%;height:30%;background:#5DBB63;border-right:4px solid #3A7D44;z-index:5;border-radius:0 0 0 8px;"></div>
+        <!-- Right bank -->
+        <div style="position:absolute;right:0;top:55%;width:14%;height:30%;background:#5DBB63;border-left:4px solid #3A7D44;z-index:5;border-radius:0 0 8px 0;"></div>
+        <!-- Water -->
+        <div class="water-wave">
+          <div style="position:absolute;top:8px;left:16px;font-size:1.2rem;">🐟</div>
+          <div style="position:absolute;top:16px;right:24px;font-size:1rem;">🌊</div>
+        </div>
+        <!-- Grid canvas -->
+        <canvas id="bridge-canvas"></canvas>
+        <!-- Grid overlay for input -->
+        <div class="grid-overlay" id="grid-overlay"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-gray" onclick="undoBlock()">↩️ Undo</button>
+      <button class="btn btn-danger" onclick="clearGrid()">🗑️ Clear</button>
+      <button class="btn btn-success" onclick="goToTest()">🧪 Test It!</button>
+    </div>
+
+    <div style="text-align:center;font-size:0.8rem;color:#888;margin-top:4px;">
+      Blocks placed: <strong id="block-count">0</strong>
+      <span id="block-limit-display" style="color:var(--accent);margin-left:4px;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN 2: TEST ========== -->
+<div class="screen" id="screen2">
+  <div class="card">
+    <div class="card-title">⚖️ Step 2: Test Your Bridge!</div>
+    <div class="weight-display">
+      <div class="weight-unit">Current weight</div>
+      <div class="weight-number" id="weight-display">0 <span style="font-size:1.2rem">g</span></div>
+      <div class="weight-bar-wrap">
+        <div class="weight-bar-fill" id="weight-bar" style="width:0%"></div>
+      </div>
+      <div id="result-badge-wrap" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Engineering Analysis Panel -->
+    <div class="eng-panel" id="eng-panel">
+      <div class="eng-panel-title">🔬 Engineering Analysis</div>
+      <div class="eng-grid" id="eng-stats">
+        <div class="eng-stat">
+          <div class="eng-stat-label">📐 Structure Type</div>
+          <div class="eng-stat-value" id="eng-type">—</div>
+        </div>
+        <div class="eng-stat">
+          <div class="eng-stat-label">💪 Max Load (Est.)</div>
+          <div class="eng-stat-value" id="eng-maxload">—</div>
+        </div>
+        <div class="eng-stat">
+          <div class="eng-stat-label">⚡ Reaction Force</div>
+          <div class="eng-stat-value" id="eng-reaction">—</div>
+        </div>
+        <div class="eng-stat">
+          <div class="eng-stat-label">🔩 Bending Moment</div>
+          <div class="eng-stat-value" id="eng-moment">—</div>
+        </div>
+      </div>
+      <div class="eng-status" id="eng-status-badges"></div>
+      <!-- Load Diagram -->
+      <div class="load-diagram">
+        <svg viewBox="0 0 300 60" xmlns="http://www.w3.org/2000/svg" id="load-svg">
+          <!-- Bridge span -->
+          <rect x="10" y="20" width="280" height="8" rx="3" fill="#56CCF2" opacity="0.7"/>
+          <!-- Left support (triangle) -->
+          <polygon points="20,28 10,50 30,50" fill="#FFD700"/>
+          <!-- Right support (triangle) -->
+          <polygon points="280,28 270,50 290,50" fill="#FFD700"/>
+          <!-- Load arrow from below at center -->
+          <line x1="150" y1="55" x2="150" y2="32" stroke="#FF6B6B" stroke-width="3" marker-end="url(#arrow)"/>
+          <!-- Load label -->
+          <text x="155" y="58" fill="#FF6B6B" font-size="9" font-family="Arial">P (Load)</text>
+          <!-- Reaction arrows up at supports -->
+          <line x1="20" y1="50" x2="20" y2="32" stroke="#6BCB77" stroke-width="2.5" marker-end="url(#arrowG)"/>
+          <line x1="280" y1="50" x2="280" y2="32" stroke="#6BCB77" stroke-width="2.5" marker-end="url(#arrowG)"/>
+          <text x="2" y="58" fill="#6BCB77" font-size="8" font-family="Arial">R=P/2</text>
+          <text x="258" y="58" fill="#6BCB77" font-size="8" font-family="Arial">R=P/2</text>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 L2,4 Z" fill="#FF6B6B"/>
+            </marker>
+            <marker id="arrowG" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 L2,4 Z" fill="#6BCB77"/>
+            </marker>
+          </defs>
+        </svg>
+        <div class="load-diagram-label">Simply Supported Beam — Center Point Load from Below (Midspan)</div>
+      </div>
+    </div>
+
+    <!-- Test bridge view -->
+    <div id="test-grid-container" style="border-radius:16px;overflow:hidden;margin-bottom:14px;">
+      <div class="scene-bg" id="test-scene" style="height:240px;">
+        <div style="position:absolute;left:0;top:55%;width:14%;height:30%;background:#5DBB63;border-right:4px solid #3A7D44;z-index:5;border-radius:0 0 0 8px;"></div>
+        <div style="position:absolute;right:0;top:55%;width:14%;height:30%;background:#5DBB63;border-left:4px solid #3A7D44;z-index:5;border-radius:0 0 8px 0;"></div>
+        <div class="water-wave"></div>
+        <canvas id="test-canvas"></canvas>
+        <div id="weight-emoji" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:2rem;transition:all 0.5s;opacity:0;">📦</div>
+      </div>
+    </div>
+
+    <div class="toolbar" id="test-toolbar">
+      <button class="btn btn-primary" onclick="startTest()" id="btn-start-test">▶️ Start Test</button>
+      <button class="btn btn-gray" onclick="goBack()" id="btn-go-back">🔙 Rebuild</button>
+    </div>
+
+    <!-- After test sentence -->
+    <div class="sentence-fill" id="test-sentence" style="display:none;">
+      <p>
+        My bridge
+        <select class="fill-blank" id="test-result-word">
+          <option value="">-- choose --</option>
+          <option value="broke">broke</option>
+          <option value="bent">bent</option>
+          <option value="held the weight">held the weight</option>
+        </select>
+        when I added <strong id="break-weight-display">?</strong> grams. 
+      </p>
+      <p style="margin-top:6px;">Max weight: <strong id="max-weight-display" style="color:var(--accent3);font-size:1.1rem">?</strong> grams 🏆</p>
+    </div>
+
+    <div class="toolbar" id="save-toolbar" style="display:none;">
+      <button class="btn btn-success" onclick="saveResult()" id="btn-save">💾 Save Result</button>
+      <button class="btn btn-primary" onclick="goToCompare()">📊 Compare!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN 3: COMPARE ========== -->
+<div class="screen" id="screen3">
+  <div class="card">
+    <div class="card-title">📊 Step 3: Compare Results!</div>
+    <div id="saved-chips-wrap" class="saved-chips"></div>
+
+    <div class="chart-area">
+      <div style="font-weight:800;color:#555;margin-bottom:10px;font-size:0.9rem;">Max Weight Held (grams)</div>
+      <div style="position:relative;padding-left:44px;">
+        <div class="bar-chart" id="bar-chart">
+          <div class="chart-y-labels" id="y-labels"></div>
+          <div class="bar-group" id="bar1-group" style="display:none">
+            <div class="bar-fill bar-col1" id="bar1" style="height:0px">
+              <span class="bar-label-top" id="bar1-top">0</span>
+            </div>
+            <div class="bar-label" id="bar1-label">Try 1</div>
+          </div>
+          <div class="bar-group" id="bar2-group" style="display:none">
+            <div class="bar-fill bar-col2" id="bar2" style="height:0px">
+              <span class="bar-label-top" id="bar2-top">0</span>
+            </div>
+            <div class="bar-label" id="bar2-label">Try 2</div>
+          </div>
+          <div class="bar-group" id="bar3-group" style="display:none">
+            <div class="bar-fill bar-col3" id="bar3" style="height:0px">
+              <span class="bar-label-top" id="bar3-top">0</span>
+            </div>
+            <div class="bar-label" id="bar3-label">Try 3</div>
+          </div>
+          <div id="chart-empty" style="color:#ccc;font-size:0.9rem;width:100%;text-align:center;padding:60px 0;">
+            No results yet! Test your bridge first 🌉
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare-sentence" id="compare-sentences" style="display:none;">
+      <p>
+        <span style="font-size:1rem">🔍</span>
+        <select class="fill-blank" id="cmp-strong">
+          <option value="">-- Try ? --</option>
+        </select>
+        is stronger than
+        <select class="fill-blank" id="cmp-weak">
+          <option value="">-- Try ? --</option>
+        </select>.
+      </p>
+      <p style="margin-top:8px;">
+        The best material is
+        <select class="fill-blank" id="cmp-best">
+          <option value="">-- choose --</option>
+          <option value="Popsicle Stick">Popsicle Stick</option>
+          <option value="Wood">Wood</option>
+          <option value="Steel">Steel</option>
+          <option value="a mix of materials">a mix of materials</option>
+        </select>
+        because
+        <input class="fill-blank" type="text" id="cmp-because" placeholder="it is ..." style="width:130px">
+        .
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-gray" onclick="goToScreen1()">🔙 Build Again</button>
+      <button class="btn btn-primary" onclick="goToPresent()">🎤 Present!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN 4: PRESENT ========== -->
+<div class="screen" id="screen4">
+  <div class="card">
+    <div class="card-title">🎤 Step 4: Tell Your Class!</div>
+    <div class="highlight-box">
+      🌟 Use these <strong>Sentence Starters</strong> to present your work!
+    </div>
+
+    <div class="starter-card">
+      <div class="starter-label">📝 Sentence Starters:</div>
+      <div class="starter-item">
+        <span class="starter-tag">We built...</span>
+        <span class="starter-text" id="present-built">a bridge using <span id="p-material">?</span></span>
+      </div>
+      <div class="starter-item">
+        <span class="starter-tag">We used...</span>
+        <span class="starter-text" id="present-used">? blocks on our bridge</span>
+      </div>
+      <div class="starter-item">
+        <span class="starter-tag">Our bridge can hold...</span>
+        <span class="starter-text" id="present-hold">? grams of weight</span>
+      </div>
+      <div class="starter-item">
+        <span class="starter-tag">We predicted...</span>
+        <span class="starter-text" id="present-predict">? grams, and our result was ? grams</span>
+      </div>
+    </div>
+
+    <div class="starter-card">
+      <div class="starter-label">💡 What did you learn?</div>
+      <div class="starter-item">
+        <span class="starter-tag" style="background:#FF9F43">Next time we will...</span>
+        <textarea class="fill-blank" id="present-nexttime" rows="2"
+          style="width:100%;max-width:none;padding:6px 10px;border-radius:8px;resize:none;font-family:'Nunito',sans-serif;font-size:0.88rem;"
+          placeholder="use more steel blocks because..."></textarea>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:10px 0;">
+      <div class="stars-row" id="stars-row">
+        <span class="star">⭐</span><span class="star" style="animation-delay:0.1s">⭐</span><span class="star" style="animation-delay:0.2s">⭐</span>
+      </div>
+      <div style="font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--accent3);">
+        Great job, Engineer! 🏆
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-warn" onclick="goToScreen1()">🔄 Start Over</button>
+      <button class="btn btn-success" onclick="celebrate()">🎉 Celebrate!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== GAME STATE =====
+let selectedMaterial = 'popsicle';
+let grid = []; // 2D array: null or {material}
+let history = []; // for undo
+let COLS = 14, ROWS = 6;
+let cellW, cellH;
+let isDrawing = false;
+let testRunning = false;
+let currentWeight = 0;
+let maxWeight = 0;
+let bridgeStatus = 'ok'; // 'ok','bent','broke'
+let testInterval = null;
+let savedResults = [];
+let blockCount = 0;
+let materialStrength = { popsicle: 300, wood: 800, steel: 2000 }; // legacy compat
+let materialColors = {
+  popsicle: { fill: '#F4C430', stroke: '#D4A017' },
+  wood: { fill: '#8B5E3C', stroke: '#5A3520' },
+  steel: { fill: '#9AABB9', stroke: '#5D6E7A' }
+};
+// Material quantity limits: null = unlimited
+let materialLimits = { popsicle: null, wood: null, steel: null };
+let qtyMode = 'limit'; // 'limit' | 'stock' | 'free'
+const QTY_STEP = 5;
+const QTY_MIN = 5;
+
+// ===== MODE SWITCHING =====
+function setQtyMode(mode) {
+  qtyMode = mode;
+  ['limit','stock','free'].forEach(m => {
+    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+    document.getElementById('panel-' + m).style.display = (m === mode) ? 'block' : 'none';
+  });
+  if (mode === 'free') {
+    materialLimits = { popsicle: null, wood: null, steel: null };
+  }
+  updateQtyDisplay();
+}
+
+// ===== MODE: BLOCK LIMIT =====
+function changeLimit(mat, delta) {
+  const cur = materialLimits[mat];
+  if (delta > 0) {
+    materialLimits[mat] = (cur === null) ? QTY_MIN : Math.min(cur + QTY_STEP, 84);
+  } else {
+    if (cur === null || cur <= QTY_MIN) {
+      materialLimits[mat] = null; // back to ∞
+    } else {
+      materialLimits[mat] = cur - QTY_STEP;
+    }
+  }
+  updateQtyDisplay();
+}
+
+// ===== MODE: STOCK (real count) =====
+function updateStockDisplay() {
+  for (const mat of ['popsicle', 'wood', 'steel']) {
+    const inp = document.getElementById('stock-' + mat);
+    if (!inp) continue;
+    const total = parseInt(inp.value) || 0;
+    const used = countMatBlocks(mat);
+    const left = Math.max(0, total - used);
+    const leftEl = document.getElementById('left-' + mat);
+    if (leftEl) {
+      leftEl.textContent = left;
+      leftEl.className = 'qty-value ' + (left === 0 ? 'low' : left < 5 ? 'low' : 'ok');
+    }
+    // Enforce as a limit
+    materialLimits[mat] = total;
+  }
+  updateQtyDisplay();
+}
+
+// ===== UNIFIED DISPLAY UPDATE =====
+function updateQtyDisplay() {
+  const mats = ['popsicle', 'wood', 'steel'];
+
+  if (qtyMode === 'limit') {
+    for (const mat of mats) {
+      const lim = materialLimits[mat];
+      const used = countMatBlocks(mat);
+      // Value display
+      const limEl = document.getElementById('lim-' + mat);
+      if (limEl) {
+        limEl.textContent = lim === null ? '∞' : lim;
+        limEl.className = 'qty-value' + (lim === null ? ' infinite' : used >= lim ? ' low' : '');
+      }
+      // Progress bar
+      const barEl = document.getElementById('bar-' + mat);
+      if (barEl && lim !== null) {
+        const pct = Math.min(100, Math.round((used / lim) * 100));
+        barEl.style.width = pct + '%';
+        barEl.className = 'qty-bar-fill' + (pct >= 90 ? ' low' : '');
+      } else if (barEl) {
+        barEl.style.width = '0%';
+      }
+      // Remaining label
+      const remEl = document.getElementById('rem-' + mat);
+      if (remEl) remEl.textContent = lim === null ? '' : `${used}/${lim}`;
+    }
+  }
+
+  if (qtyMode === 'stock') {
+    updateStockDisplay();
+  }
+
+  // Block count detail (all modes)
+  const detail = document.getElementById('block-count-detail');
+  if (detail) {
+    const p = countMatBlocks('popsicle');
+    const w = countMatBlocks('wood');
+    const s = countMatBlocks('steel');
+    detail.textContent = `🍡 ${p} | 🪵 ${w} | ⚙️ ${s}`;
+  }
+
+  // Also update main block count
+  const total = countBlocks();
+  document.getElementById('block-count').textContent = total;
+  const limEl = document.getElementById('block-limit-display');
+  if (limEl) limEl.textContent = '';
+}
+
+function countMatBlocks(mat) {
+  let n = 0;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (grid[r][c] === mat) n++;
+  return n;
+}
+
+// Keep old changeQty for compatibility
+function changeQty(mat, delta) { changeLimit(mat, delta); }
+
+// ===== INIT GRID =====
+function initGrid() {
+  grid = [];
+  for (let r = 0; r < ROWS; r++) {
+    grid[r] = [];
+    for (let c = 0; c < COLS; c++) {
+      grid[r][c] = null;
+    }
+  }
+  blockCount = 0;
+  document.getElementById('block-count').textContent = '0';
+}
+
+function setupCanvas() {
+  const scene = document.getElementById('scene-bg');
+  const canvas = document.getElementById('bridge-canvas');
+  const overlay = document.getElementById('grid-overlay');
+  const rect = scene.getBoundingClientRect();
+  const W = rect.width || 600;
+  const H = rect.height || 260;
+  canvas.width = W;
+  canvas.height = H;
+  cellW = W / COLS;
+  cellH = (H * 0.55) / ROWS; // only top 55% is bridge zone
+
+  // Build grid cells
+  overlay.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+  overlay.style.gridTemplateRows = `repeat(${ROWS}, ${cellH}px)`;
+  overlay.style.height = `${ROWS * cellH}px`;
+  overlay.innerHTML = '';
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      // Events
+      cell.addEventListener('pointerdown', onCellDown);
+      cell.addEventListener('pointerenter', onCellEnter);
+      overlay.appendChild(cell);
+    }
+  }
+  drawGrid();
+}
+
+// ===== MATERIAL SELECTION =====
+function selectMaterial(mat) {
+  selectedMaterial = mat;
+  document.querySelectorAll('.material-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-' + mat).classList.add('selected');
+
+  // Sync sentence
+  const sel = document.getElementById('plan-material');
+  const names = { popsicle: 'Popsicle Stick', wood: 'Wood', steel: 'Steel' };
+  sel.value = names[mat];
+}
+
+// ===== GRID DRAWING =====
+function drawGrid(brokenCells, bentCells) {
+  const canvas = document.getElementById('bridge-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const pad = 2;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const mat = grid[r][c];
+      if (!mat) continue;
+      const x = c * cellW;
+      const y = r * cellH;
+      ctx.save();
+      const mc = materialColors[mat];
+      let broken = brokenCells && brokenCells.has(`${r},${c}`);
+      let bent = bentCells && bentCells.has(`${r},${c}`);
+      if (broken) {
+        ctx.globalAlpha = 0.35;
+        ctx.translate(x + cellW/2, y + cellH/2);
+        ctx.rotate(0.4);
+        ctx.translate(-cellW/2, -cellH/2);
+      } else if (bent) {
+        ctx.translate(x + cellW/2, y + cellH/2);
+        ctx.transform(1, 0.2, 0, 1, -cellW/2, 0);
+        ctx.globalAlpha = 0.75;
+      } else {
+        ctx.translate(x, y);
+      }
+      // Draw block
+      if (mat === 'wood') {
+        const grad = ctx.createLinearGradient(0, 0, cellW, cellH);
+        grad.addColorStop(0, '#A0714F');
+        grad.addColorStop(1, '#6B4226');
+        ctx.fillStyle = grad;
+      } else if (mat === 'steel') {
+        const grad = ctx.createLinearGradient(0, 0, cellW, cellH);
+        grad.addColorStop(0, '#B0C4D0');
+        grad.addColorStop(1, '#7A8B99');
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = '#F4C430';
+      }
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cellW - pad*2, cellH - pad*2, 4);
+      ctx.fill();
+      ctx.strokeStyle = mc.stroke;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // Wood grain
+      if (mat === 'wood' && !broken) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(pad, pad + (cellH - pad*2) * i/3);
+          ctx.lineTo(cellW - pad, pad + (cellH - pad*2) * i/3);
+          ctx.stroke();
+        }
+      }
+      // Steel lines
+      if (mat === 'steel' && !broken) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad + 2, pad + 3);
+        ctx.lineTo(cellW - pad - 2, pad + 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+}
+
+// ===== CELL INTERACTION =====
+function onCellDown(e) {
+  e.preventDefault();
+  isDrawing = true;
+  placeBlock(e.target);
+}
+function onCellEnter(e) {
+  if (!isDrawing) return;
+  placeBlock(e.target);
+}
+document.addEventListener('pointerup', () => { isDrawing = false; });
+
+function placeBlock(cell) {
+  const r = parseInt(cell.dataset.r);
+  const c = parseInt(cell.dataset.c);
+  if (isNaN(r) || isNaN(c)) return;
+  if (grid[r][c] === selectedMaterial) return;
+
+  // Unified limit check (works for both 'limit' and 'stock' modes)
+  if (qtyMode !== 'free') {
+    const lim = materialLimits[selectedMaterial];
+    if (lim !== null) {
+      const used = countMatBlocks(selectedMaterial);
+      if (used >= lim) {
+        const matNames = { popsicle: '🍡 Popsicle Stick', wood: '🪵 Wood', steel: '⚙️ Steel' };
+        showToast(`⛔ ${matNames[selectedMaterial]} หมดแล้ว! (${lim} ชิ้น)`);
+        return;
+      }
+    }
+  }
+
+  const prev = grid[r][c];
+  history.push({ r, c, prev });
+  grid[r][c] = selectedMaterial;
+  blockCount = countBlocks();
+  updateQtyDisplay();
+  drawGrid();
+}
+
+function countBlocks() {
+  let n = 0;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (grid[r][c]) n++;
+  return n;
+}
+
+function undoBlock() {
+  if (!history.length) { showToast('Nothing to undo!'); return; }
+  const last = history.pop();
+  grid[last.r][last.c] = last.prev;
+  blockCount = countBlocks();
+  updateQtyDisplay();
+  drawGrid();
+}
+
+function clearGrid() {
+  history = [];
+  initGrid();
+  drawGrid();
+  updateQtyDisplay();
+  showToast('Cleared! 🗑️');
+}
+
+// ===== NAVIGATION =====
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach((s,i) => {
+    s.classList.toggle('active', i === n - 1);
+  });
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById('dot' + i);
+    if (i < n) { d.className = 'step-dot done'; d.textContent = '✓'; }
+    else if (i === n) { d.className = 'step-dot active'; d.textContent = i; }
+    else { d.className = 'step-dot'; d.textContent = i; }
+  }
+  window.scrollTo(0, 0);
+}
+
+function goToTest() {
+  if (blockCount < 3) { showToast('Place at least 3 blocks first! 🧱'); return; }
+  showScreen(2);
+  setupTestCanvas();
+  document.getElementById('test-sentence').style.display = 'none';
+  document.getElementById('save-toolbar').style.display = 'none';
+  document.getElementById('test-toolbar').style.display = 'flex';
+  document.getElementById('weight-display').textContent = '0 g';
+  document.getElementById('weight-bar').style.width = '0%';
+  document.getElementById('result-badge-wrap').innerHTML = '';
+  currentWeight = 0;
+  bridgeStatus = 'ok';
+  document.getElementById('weight-emoji').style.opacity = '0';
+  drawTestGrid();
+  // Update engineering panel
+  updateEngPanel();
+}
+
+function goBack() {
+  showScreen(1);
+  if (testInterval) { clearInterval(testInterval); testInterval = null; }
+}
+
+function goToCompare() {
+  showScreen(3);
+  updateChart();
+}
+
+function goToPresent() {
+  showScreen(4);
+  updatePresent();
+}
+
+function goToScreen1() {
+  showScreen(1);
+  initGrid();
+  drawGrid();
+  document.getElementById('test-sentence').style.display = 'none';
+  document.getElementById('save-toolbar').style.display = 'none';
+}
+
+// ===== TEST CANVAS =====
+function setupTestCanvas() {
+  const scene = document.getElementById('test-scene');
+  const canvas = document.getElementById('test-canvas');
+  const rect = scene.getBoundingClientRect();
+  canvas.width = rect.width || 600;
+  canvas.height = rect.height || 240;
+}
+
+function drawTestGrid(brokenCells, bentCells) {
+  const canvas = document.getElementById('test-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const W = canvas.width, H = canvas.height;
+  const cW = W / COLS, cH = (H * 0.55) / ROWS;
+  const pad = 2;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const mat = grid[r][c];
+      if (!mat) continue;
+      const x = c * cW, y = r * cH;
+      const mc = materialColors[mat];
+      ctx.save();
+      let broken = brokenCells && brokenCells.has(`${r},${c}`);
+      let bent = bentCells && bentCells.has(`${r},${c}`);
+      if (broken) {
+        ctx.globalAlpha = 0.3;
+        ctx.translate(x + cW/2, y + cH/2);
+        ctx.rotate(0.5);
+        ctx.translate(-cW/2, -cH/2);
+      } else if (bent) {
+        const progress = (bentCells.size / countBlocks()) || 0;
+        ctx.translate(x + cW/2, y + cH/2);
+        ctx.transform(1, 0.15 * progress + 0.1, 0, 1, -cW/2, cH * 0.08 * progress);
+        ctx.globalAlpha = 0.8;
+      } else {
+        ctx.translate(x, y);
+      }
+      if (mat === 'wood') {
+        const g2 = ctx.createLinearGradient(0,0,cW,cH);
+        g2.addColorStop(0, '#A0714F'); g2.addColorStop(1,'#6B4226');
+        ctx.fillStyle = g2;
+      } else if (mat === 'steel') {
+        const g2 = ctx.createLinearGradient(0,0,cW,cH);
+        g2.addColorStop(0,'#B0C4D0'); g2.addColorStop(1,'#7A8B99');
+        ctx.fillStyle = g2;
+      } else {
+        ctx.fillStyle = '#F4C430';
+      }
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cW-pad*2, cH-pad*2, 3);
+      ctx.fill();
+      ctx.strokeStyle = mc.stroke;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+// ===== ENGINEERING MATERIAL PROPERTIES =====
+// Based on real material properties, scaled for popsicle stick bridge context
+// Popsicle stick: ~4mm x 10mm x 114mm, MOR ~40 MPa
+// Wood balsawood: ~6mm x 10mm x 114mm, MOR ~15 MPa (softer balsa for model)
+// Steel rod: ~3mm dia x 114mm, Fy ~250 MPa
+const materialProps = {
+  popsicle: {
+    name: 'Popsicle Stick',
+    // Section modulus Z = bh²/6 = 0.010 × 0.004² / 6 = 2.667e-8 m³
+    // MOR ≈ 40 MPa → M_max = 40e6 × 2.667e-8 = 1.067 N·m per stick
+    MOR: 40e6,        // Modulus of Rupture (Pa)
+    E: 3.5e9,         // Elastic modulus (Pa)
+    b: 0.010,         // width (m)
+    h: 0.004,         // height/thickness (m)
+    L: 0.114,         // length (m)
+    baseCapacity: 22  // N per block (calibrated for realistic popsicle bridge)
+  },
+  wood: {
+    // Balsa wood 6×10mm
+    MOR: 15e6,
+    E: 3.0e9,
+    b: 0.010,
+    h: 0.006,
+    L: 0.114,
+    baseCapacity: 35  // N per block
+  },
+  steel: {
+    // Steel wire/rod 3mm dia
+    MOR: 250e6,
+    E: 200e9,
+    b: 0.003,
+    h: 0.003,
+    L: 0.114,
+    baseCapacity: 150  // N per block
+  }
+};
+
+// ===== ENGINEERING BRIDGE STRENGTH CALCULATION =====
+// Model: Simply Supported Beam (Pratt Truss approximation)
+// Load applied at mid-span from BELOW (uplift point load at center bottom chord)
+// P_max = 2 × M_max / (L/2) for center load → P = 4M/L per chord member
+// Truss efficiency factor: diagonal members distribute load, 
+// top chord in compression, bottom chord in tension at midspan
+function calcBridgeStrength() {
+  let matCount = { popsicle: 0, wood: 0, steel: 0 };
+  let total = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const m = grid[r][c];
+      if (m) { matCount[m]++; total++; }
+    }
+  }
+  if (total === 0) return 0;
+
+  // Span of bridge (grid columns × cellW in meters equivalent)
+  // We treat the playfield as a 60cm span
+  const span_m = 0.60;
+
+  // Analyze each material contribution
+  let totalCapacity_N = 0;
+  for (const [mat, count] of Object.entries(matCount)) {
+    if (count === 0) continue;
+    const props = materialProps[mat];
+    // Section modulus for one piece
+    const Z = (props.b * props.h * props.h) / 6;
+    // Moment capacity per piece
+    const M_cap = props.MOR * Z;
+    // For simply-supported beam with center load P:
+    // M_max = P × L / 4  →  P = 4 × M / L
+    // Truss factor: parallel chords ~ sqrt(count) efficiency (redundancy)
+    const P_per_piece = (4 * M_cap) / span_m;
+    // Structural arrangement bonus: more pieces = truss-like redundancy
+    // Use parallel path model: n members each carry P/n but share load
+    // Effective capacity scales with √n for redundant systems (conservative)
+    const trussBonus = Math.sqrt(count);
+    totalCapacity_N += P_per_piece * trussBonus;
+  }
+
+  // Structural configuration bonus
+  // Check if bridge spans properly (blocks in top 2 rows = chord coverage)
+  let topChordBlocks = 0, midBlocks = 0, bottomBlocks = 0;
+  for (let c = 0; c < COLS; c++) {
+    if (grid[0][c] || grid[1][c]) topChordBlocks++;
+    if (grid[2][c] || grid[3][c]) midBlocks++;
+    if (grid[4][c] || grid[5][c]) bottomBlocks++;
+  }
+  const spanCoverage = topChordBlocks / COLS; // 0 to 1
+  const hasDiagonals = midBlocks > 2;           // web members (truss diagonals)
+  const hasBottomChord = bottomBlocks > 2;       // bottom chord tension
+
+  let configFactor = 0.4 + (spanCoverage * 0.4); // base 40% + up to 40% for span
+  if (hasDiagonals) configFactor += 0.15;         // +15% for web
+  if (hasBottomChord) configFactor += 0.05;        // +5% for bottom chord
+
+  // Convert N → grams (1 N ≈ 102 g)
+  const capacity_g = totalCapacity_N * 102 * configFactor;
+
+  // Safety: minimum 50g, maximum 15000g
+  return Math.round(Math.max(50, Math.min(15000, capacity_g)));
+}
+
+// Engineering analysis panel data
+function getEngineeringAnalysis() {
+  let matCount = { popsicle: 0, wood: 0, steel: 0 };
+  let total = 0;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++) {
+      const m = grid[r][c];
+      if (m) { matCount[m]++; total++; }
+    }
+  
+  const strength = calcBridgeStrength();
+  const span_m = 0.60;
+  
+  let topChordBlocks = 0, midBlocks = 0, bottomBlocks = 0;
+  for (let c = 0; c < COLS; c++) {
+    if (grid[0][c] || grid[1][c]) topChordBlocks++;
+    if (grid[2][c] || grid[3][c]) midBlocks++;
+    if (grid[4][c] || grid[5][c]) bottomBlocks++;
+  }
+  
+  const spanPct = Math.round((topChordBlocks / COLS) * 100);
+  const hasDiag = midBlocks > 2;
+  const hasBot = bottomBlocks > 2;
+  
+  // Dominant material
+  const dominant = Object.entries(matCount).sort((a,b)=>b[1]-a[1])[0];
+  
+  return {
+    strength,
+    total,
+    matCount,
+    spanCoverage: spanPct,
+    hasDiagonals: hasDiag,
+    hasBottomChord: hasBot,
+    dominant: dominant ? dominant[0] : 'none',
+    // Bending moment at midspan (for display)
+    bendingMoment_Nm: ((strength / 102) * span_m / 4).toFixed(3),
+    reactionForce_N: ((strength / 102) / 2).toFixed(1),
+    structureType: hasDiag ? 'Truss Bridge' : hasBot ? 'Beam Bridge' : 'Flat Bridge'
+  };
+}
+
+function getWeakestCells(threshold) {
+  const weak = new Set();
+  // Load from center-bottom: rows 4-5 at center columns are most stressed
+  const centerC = Math.floor(COLS / 2);
+  const halfSpan = Math.floor(COLS / 4);
+  
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const mat = grid[r][c];
+      if (!mat) continue;
+      const props = materialProps[mat];
+      // Bending stress at this cell (simplified, max at midspan bottom)
+      // Distance from center (0=center, max at edges)
+      const distFromCenter = Math.abs(c - centerC) / (COLS / 2);
+      // Distance from bottom (row 5 = highest bending from below load)
+      const rowFactor = (ROWS - 1 - r) / ROWS; // bottom rows higher stress
+      // Combined stress factor
+      const stressFactor = (1 - distFromCenter * 0.5) * (0.3 + rowFactor * 0.7);
+      
+      const Z = (props.b * props.h * props.h) / 6;
+      const M_cap_Nm = props.MOR * Z;
+      const P_cap_N = (4 * M_cap_Nm) / 0.60;
+      const P_applied_N = (threshold / 102);
+      const utilization = (P_applied_N * stressFactor) / P_cap_N;
+      
+      if (utilization > 0.7) weak.add(`${r},${c}`);
+    }
+  }
+  return weak;
+}
+
+// ===== ENGINEERING PANEL UPDATE =====
+function updateEngPanel() {
+  const ana = getEngineeringAnalysis();
+  
+  // Update stat boxes
+  document.getElementById('eng-type').textContent = ana.structureType;
+  document.getElementById('eng-maxload').textContent = ana.strength + ' g';
+  document.getElementById('eng-reaction').textContent = ana.reactionForce_N + ' N';
+  document.getElementById('eng-moment').textContent = ana.bendingMoment_Nm + ' N·m';
+
+  // Status badges
+  const badges = document.getElementById('eng-status-badges');
+  badges.innerHTML = '';
+  const addBadge = (text, type) => {
+    const b = document.createElement('span');
+    b.className = `eng-badge ${type}`;
+    b.textContent = text;
+    badges.appendChild(b);
+  };
+  addBadge(`Span: ${ana.spanCoverage}%`, ana.spanCoverage >= 70 ? 'ok' : ana.spanCoverage >= 40 ? 'warn' : 'bad');
+  addBadge(ana.hasDiagonals ? '✓ Web Members' : '✗ No Diagonals', ana.hasDiagonals ? 'ok' : 'warn');
+  addBadge(ana.hasBottomChord ? '✓ Bottom Chord' : '✗ No Bottom Chord', ana.hasBottomChord ? 'ok' : 'warn');
+  
+  // Material count badges
+  for (const [mat, cnt] of Object.entries(ana.matCount)) {
+    if (cnt > 0) addBadge(`${mat}: ${cnt}`, 'info');
+  }
+}
+
+// ===== TEST LOGIC =====
+function startTest() {
+  if (testRunning) return;
+  testRunning = true;
+  document.getElementById('btn-start-test').disabled = true;
+  document.getElementById('btn-go-back').disabled = true;
+  currentWeight = 0;
+  maxWeight = 0;
+  bridgeStatus = 'ok';
+  const maxStr = calcBridgeStrength();
+  const emoji = document.getElementById('weight-emoji');
+  emoji.style.opacity = '1';
+
+  testInterval = setInterval(() => {
+    currentWeight += 50;
+    const pct = Math.min((currentWeight / (maxStr * 1.5)) * 100, 100);
+    document.getElementById('weight-display').textContent = currentWeight + ' g';
+    document.getElementById('weight-bar').style.width = pct + '%';
+
+    // Bending at 60% strength
+    if (currentWeight >= maxStr * 0.6 && bridgeStatus === 'ok') {
+      bridgeStatus = 'bent';
+      const bent = getWeakestCells(currentWeight);
+      drawTestGrid(null, bent);
+      showToast('The bridge is bending! 😬');
+    }
+
+    // Breaking
+    if (currentWeight >= maxStr) {
+      clearInterval(testInterval);
+      testRunning = false;
+      bridgeStatus = 'broke';
+      maxWeight = currentWeight - 50;
+      const broken = getWeakestCells(currentWeight);
+      drawTestGrid(broken, null);
+      emoji.textContent = '💥';
+      showResult(maxWeight);
+      return;
+    }
+
+    maxWeight = currentWeight;
+
+    // Move weight down slowly
+    const topPct = 10 + (pct * 0.3);
+    emoji.style.top = topPct + '%';
+
+  }, 400);
+
+  // If still going after maxStr * 1.5, bridge holds!
+  setTimeout(() => {
+    if (!testRunning) return;
+    clearInterval(testInterval);
+    testRunning = false;
+    maxWeight = currentWeight;
+    bridgeStatus = 'held';
+    emoji.textContent = '🏆';
+    showResult(maxWeight);
+  }, (maxStr * 1.5 / 50) * 400 + 100);
+}
+
+function showResult(w) {
+  document.getElementById('btn-start-test').disabled = false;
+  document.getElementById('btn-go-back').disabled = false;
+
+  const badge = document.getElementById('result-badge-wrap');
+  let bClass, bText;
+  if (bridgeStatus === 'held') {
+    bClass = 'badge-held'; bText = '🏆 Bridge Held! Amazing!';
+  } else if (bridgeStatus === 'bent') {
+    bClass = 'badge-bent'; bText = '😬 Bridge Bent!';
+  } else {
+    bClass = 'badge-broke'; bText = '💥 Bridge Broke!';
+  }
+  badge.innerHTML = `<span class="result-badge ${bClass}">${bText}</span>`;
+
+  document.getElementById('test-sentence').style.display = 'block';
+  document.getElementById('break-weight-display').textContent = currentWeight;
+  document.getElementById('max-weight-display').textContent = w;
+  document.getElementById('save-toolbar').style.display = 'flex';
+  if (bridgeStatus === 'held') triggerConfetti();
+}
+
+// ===== SAVE RESULT =====
+function saveResult() {
+  if (savedResults.length >= 3) { showToast('Max 3 results saved!'); return; }
+  const matName = { popsicle: 'Popsicle Stick', wood: 'Wood', steel: 'Steel' };
+  // Dominant material
+  let matCount = { popsicle: 0, wood: 0, steel: 0 };
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (grid[r][c]) matCount[grid[r][c]]++;
+  const dominant = Object.entries(matCount).sort((a,b) => b[1]-a[1])[0][0];
+
+  savedResults.push({ weight: maxWeight, material: matName[dominant], blocks: blockCount });
+  showToast(`Result saved! (${savedResults.length}/3) 💾`);
+  updateCompareDropdowns();
+}
+
+// ===== CHART =====
+function updateChart() {
+  const empty = document.getElementById('chart-empty');
+  const colors = ['bar-col1','bar-col2','bar-col3'];
+  const labels = ['Try 1','Try 2','Try 3'];
+  const chipWrap = document.getElementById('saved-chips-wrap');
+  chipWrap.innerHTML = '';
+  const chipColors = ['#FF6B6B','#4D96FF','#6BCB77'];
+
+  if (savedResults.length === 0) {
+    empty.style.display = 'block';
+    document.getElementById('compare-sentences').style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const maxW = Math.max(...savedResults.map(r => r.weight), 200);
+  const chartH = 180;
+
+  savedResults.forEach((res, i) => {
+    const group = document.getElementById(`bar${i+1}-group`);
+    const bar = document.getElementById(`bar${i+1}`);
+    const top = document.getElementById(`bar${i+1}-top`);
+    const lbl = document.getElementById(`bar${i+1}-label`);
+    group.style.display = 'flex';
+    const h = Math.max(4, Math.round((res.weight / maxW) * chartH));
+    setTimeout(() => { bar.style.height = h + 'px'; }, 100);
+    top.textContent = res.weight + 'g';
+    lbl.textContent = labels[i] + '\n(' + res.material.substring(0,5) + ')';
+
+    // Chip
+    const chip = document.createElement('div');
+    chip.className = 'saved-chip';
+    chip.style.background = chipColors[i];
+    chip.textContent = `${labels[i]}: ${res.weight}g – ${res.material}`;
+    chipWrap.appendChild(chip);
+  });
+
+  // Y labels
+  const yLabels = document.getElementById('y-labels');
+  yLabels.innerHTML = '';
+  [0,1,2,3,4].forEach(i => {
+    const d = document.createElement('div');
+    d.textContent = Math.round((maxW / 4) * (4-i)) + 'g';
+    yLabels.appendChild(d);
+  });
+
+  if (savedResults.length >= 2) {
+    document.getElementById('compare-sentences').style.display = 'block';
+    updateCompareDropdowns();
+  }
+}
+
+function updateCompareDropdowns() {
+  const opts = savedResults.map((r,i) => `<option value="Try ${i+1}">Try ${i+1} (${r.weight}g)</option>`).join('');
+  document.getElementById('cmp-strong').innerHTML = `<option value="">-- Try ? --</option>${opts}`;
+  document.getElementById('cmp-weak').innerHTML = `<option value="">-- Try ? --</option>${opts}`;
+}
+
+// ===== PRESENT =====
+function updatePresent() {
+  const matSel = document.getElementById('plan-material').value || 'our chosen material';
+  const predict = document.getElementById('plan-predict').value || '?';
+  const best = savedResults.length > 0 ? savedResults[savedResults.length-1] : null;
+  const holdW = best ? best.weight : '?';
+  const bl = blockCount || '?';
+
+  document.getElementById('p-material').textContent = matSel;
+  document.getElementById('present-used').textContent = `${bl} blocks on our bridge`;
+  document.getElementById('present-hold').textContent = `${holdW} grams of weight`;
+  document.getElementById('present-predict').textContent = `${predict} grams, and our result was ${holdW} grams`;
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== CONFETTI =====
+function triggerConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = [];
+  const colors = ['#FF6B6B','#4D96FF','#6BCB77','#FFD700','#FF9F43','#A29BFE'];
+  for (let i = 0; i < 120; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      r: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vy: Math.random() * 4 + 2,
+      vx: (Math.random() - 0.5) * 3,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 6
+    });
+  }
+  let frame = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 1.5);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 120) requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+}
+
+function celebrate() {
+  triggerConfetti();
+  showToast('🎉 Awesome work, Engineer! 🌟');
+}
+
+// ===== RESIZE HANDLER =====
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    setupCanvas();
+    drawGrid();
+  }, 200);
+});
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  initGrid();
+  setTimeout(() => {
+    setupCanvas();
+    selectMaterial('popsicle');
+    updateQtyDisplay();
+  }, 150);
+});
+</script>
+</body>
+</html>
